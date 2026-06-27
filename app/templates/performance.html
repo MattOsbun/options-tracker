@@ -1,0 +1,4 @@
+{% extends 'base.html' %}{% block content %}
+<form method="post"><h2>Edit/Add Security Note</h2><div class="grid"><label>Security<input name="security" required></label><label>Notes<textarea name="notes"></textarea></label></div><button type="submit">Save Note</button></form>
+<table><tr><th>Security</th><th>Total Premium</th><th>Notes</th></tr>{% for r in rows %}<tr><td>{{ r.security }}</td><td class="num">{{ r.total_premium|money }}</td><td>{{ r.notes }}</td></tr>{% endfor %}</table>
+{% endblock %}

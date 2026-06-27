@@ -1,0 +1,74 @@
+{% extends 'base.html' %}
+{% block content %}
+<h2>Trades</h2>
+<a class="button" href="{{ url_for('add_trade') }}">Add Trade</a>
+
+<form class="filters" method="get">
+  <label>Search
+    <input name="q" value="{{ q }}" placeholder="Exact match: WULF, BTC, 202606, Matt-Roth...">
+  </label>
+  <label>Group By
+    <select name="group_by">
+      <option value="none" {% if group_by == 'none' %}selected{% endif %}>None</option>
+      <option value="month" {% if group_by == 'month' %}selected{% endif %}>Month</option>
+      <option value="account" {% if group_by == 'account' %}selected{% endif %}>Account</option>
+      <option value="security" {% if group_by == 'security' %}selected{% endif %}>Security</option>
+      <option value="action" {% if group_by == 'action' %}selected{% endif %}>Action</option>
+      <option value="option_type" {% if group_by == 'option_type' %}selected{% endif %}>Type</option>
+      <option value="block_id" {% if group_by == 'block_id' %}selected{% endif %}>BlockId</option>
+    </select>
+  </label>
+  <label>Rows
+    <select name="per_page">
+      {% for n in [25,50,100,250] %}<option value="{{ n }}" {% if per_page == n %}selected{% endif %}>{{ n }}</option>{% endfor %}
+    </select>
+  </label>
+  <button type="submit">Apply</button>
+</form>
+
+{% if groups %}
+<h3>Group Summary</h3>
+<table>
+  <tr><th>Group</th><th>Trades</th><th>Qty</th><th>Total Premium</th><th>First Week</th><th>Last Week</th></tr>
+  {% for g in groups %}
+  <tr>
+    <td>{{ g.group_value }}</td>
+    <td class="num">{{ g.trade_count }}</td>
+    <td class="num">{{ g.total_qty }}</td>
+    <td class="num">{{ g.total_premium|money }}</td>
+    <td>{{ g.first_week }}</td>
+    <td>{{ g.last_week }}</td>
+  </tr>
+  {% endfor %}
+</table>
+{% endif %}
+
+<div class="pager">
+  <span>Showing page {{ page }} of {{ total_pages }} — {{ total_count }} trades</span>
+  {% if page > 1 %}<a href="{{ url_for('trades', q=q, group_by=group_by, per_page=per_page, page=page-1) }}">Previous</a>{% endif %}
+  {% if page < total_pages %}<a href="{{ url_for('trades', q=q, group_by=group_by, per_page=per_page, page=page+1) }}">Next</a>{% endif %}
+</div>
+
+<table>
+  <tr><th>ID</th><th>Month</th><th>Week</th><th>Account</th><th>Security</th><th>Type</th><th>Action</th><th>Qty</th><th>Strike</th><th>Expires</th><th>Prem/Share</th><th>Premium</th><th>BlockId</th><th></th></tr>
+  {% set ns = namespace(last_group=None) %}
+  {% for t in trades %}
+    {% if group_by != 'none' %}
+      {% set group_value = t[group_by] %}
+      {% if group_value != ns.last_group %}
+        <tr class="group-row"><td colspan="14">{{ group_by|replace('_',' ')|title }}: {{ group_value }}</td></tr>
+        {% set ns.last_group = group_value %}
+      {% endif %}
+    {% endif %}
+    <tr>
+      <td>{{ t.trade_id }}</td><td>{{ t.month }}</td><td>{{ t.week_start }}</td><td>{{ t.account }}</td><td>{{ t.security }}</td><td>{{ t.option_type }}</td><td>{{ t.action }}</td>
+      <td class="num">{{ t.qty }}</td><td class="num">{{ t.strike|money }}</td><td>{{ t.expires }}</td><td class="num">{{ t.premium_per_share|money }}</td><td class="num">{{ t.premium|money }}</td><td>{{ t.block_id }}</td><td><a href="{{ url_for('edit_trade', trade_id=t.trade_id) }}">Edit</a></td>
+    </tr>
+  {% endfor %}
+</table>
+
+<div class="pager">
+  {% if page > 1 %}<a href="{{ url_for('trades', q=q, group_by=group_by, per_page=per_page, page=page-1) }}">Previous</a>{% endif %}
+  {% if page < total_pages %}<a href="{{ url_for('trades', q=q, group_by=group_by, per_page=per_page, page=page+1) }}">Next</a>{% endif %}
+</div>
+{% endblock %}

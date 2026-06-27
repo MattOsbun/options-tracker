@@ -1,0 +1,27 @@
+{% extends 'base.html' %}
+{% block content %}
+<h2>{% if mode == 'edit' %}Edit Owned Share Block{% else %}Add Owned Share Block{% endif %}</h2>
+<form method="post"><div class="grid">
+<label>Account<input name="account" value="{{ row.account or '' }}" required></label>
+<label>Security<input name="security" value="{{ row.security or '' }}" required></label>
+{% if mode == 'edit' %}
+<label>Block<input value="{{ row.block }}" readonly></label>
+<label>BlockId<input value="{{ row.block_id }}" readonly></label>
+{% else %}
+<label>Block<input value="Auto" readonly></label>
+<label>BlockId<input value="Assigned on save" readonly></label>
+{% endif %}
+<label>Invested Capital<input name="invested_capital" value="{{ row.invested_capital or 0 }}" required></label>
+<label>Current Value<input name="current_value" value="{{ row.current_value or 0 }}" required></label>
+<label>Realized Gains<input name="realized_gains" value="{{ row.realized_gains or 0 }}" required></label>
+{% if mode == 'edit' %}
+<label>Total Premium<input value="{{ row.total_premium|money }}" readonly></label>
+<label>Net Gain<input value="{{ row.net_gain|money }}" readonly></label>
+<label>RoC<input value="{{ row.roc }}" readonly></label>
+{% endif %}
+</div>
+<div class="hint">BlockId, Total Premium, Net Gain, and RoC are calculated automatically. New share blocks consume the next Account/Security block number from BlockSequence.</div>
+<button type="submit">Save</button>
+<a class="button secondary" href="{{ url_for('owned_shares') }}">Cancel</a>
+</form>
+{% endblock %}

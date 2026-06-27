@@ -1,0 +1,57 @@
+{% extends 'base.html' %}
+{% block content %}
+<h2>{% if mode == 'edit' %}Edit Trade #{{ trade_id }}{% else %}Add Trade{% endif %}</h2>
+<form method="post"><div class="grid">
+<label>Month<input name="month" placeholder="202606" value="{{ trade.month or '' }}" required></label>
+<label>Week Start<input type="date" name="week_start" value="{{ trade.week_start or '' }}" required></label>
+<label>Account<input id="account" name="account" value="{{ trade.account or '' }}" required></label>
+<label>Security<input id="security" name="security" value="{{ trade.security or '' }}" required></label>
+<label>Type<select name="option_type">
+  {% for option in ['Call','Put','Shares'] %}<option {% if trade.option_type == option %}selected{% endif %}>{{ option }}</option>{% endfor %}
+</select></label>
+<label>Action<input name="action" placeholder="STO/BTC/etc." value="{{ trade.action or '' }}" required></label>
+<label>Qty<input type="number" name="qty" value="{{ trade.qty or '' }}" required></label>
+<label>Strike<input name="strike" value="{{ trade.strike or '' }}" required></label>
+<label>Expires<input type="date" name="expires" value="{{ trade.expires or '' }}" required></label>
+<label>Premium/Share<input name="premium_per_share" value="{{ trade.premium_per_share or '' }}" required></label>
+<label>Premium<input name="premium" value="{{ trade.premium or '' }}" required></label>
+<label>Assigned Block<input id="block_display" value="{{ trade.block if trade.block is defined else 'Auto' }}" readonly></label>
+</div>
+<div class="hint">Block is assigned automatically. If an open Owned Shares block exists for Account/Security, that block is used. Otherwise the pending sequence block is used. BTC premiums must be negative; STO/STC premiums should be positive.</div>
+<button type="submit">Save</button>
+<a class="button secondary" href="{{ url_for('trades') }}">Cancel</a>
+</form>
+
+{% if mode == 'add' %}
+<script>
+(function () {
+  const account = document.getElementById('account');
+  const security = document.getElementById('security');
+  const blockDisplay = document.getElementById('block_display');
+
+  async function fillLatestBlock() {
+    const acct = account.value.trim();
+    const sec = security.value.trim();
+    if (!acct || !sec) {
+      blockDisplay.value = 'Auto';
+      return;
+    }
+    const url = `{{ url_for('api_latest_block') }}?account=${encodeURIComponent(acct)}&security=${encodeURIComponent(sec)}`;
+    try {
+      const response = await fetch(url, {cache: 'no-store'});
+      if (!response.ok) return;
+      const data = await response.json();
+      blockDisplay.value = data.block ? data.block : 'New on save';
+    } catch (e) {
+      blockDisplay.value = 'Auto';
+    }
+  }
+
+  account.addEventListener('change', fillLatestBlock);
+  security.addEventListener('change', fillLatestBlock);
+  account.addEventListener('blur', fillLatestBlock);
+  security.addEventListener('blur', fillLatestBlock);
+})();
+</script>
+{% endif %}
+{% endblock %}

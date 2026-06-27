@@ -1,0 +1,4 @@
+{% extends 'base.html' %}{% block content %}
+<table><tr><th>Date</th><th>Investments</th><th>INPRS</th><th>ESOP</th><th>House</th><th>Cars</th><th>Bank</th><th>Loan</th><th>Mortgage</th><th>Credit Card</th><th>Gross</th><th>Net</th></tr>
+{% for r in rows %}<tr><td>{{ r.as_of_date }}</td><td class="num">{{ r.investments|money }}</td><td class="num">{{ r.inprs|money }}</td><td class="num">{{ r.esop|money }}</td><td class="num">{{ r.house|money }}</td><td class="num">{{ r.cars|money }}</td><td class="num">{{ r.bank|money }}</td><td class="num">{{ r.loan|money }}</td><td class="num">{{ r.mortgage|money }}</td><td class="num">{{ r.credit_card|money }}</td><td class="num">{{ r.gross|money }}</td><td class="num">{{ r.net|money }}</td></tr>{% endfor %}</table>
+{% endblock %}

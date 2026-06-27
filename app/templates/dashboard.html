@@ -1,0 +1,19 @@
+{% extends 'base.html' %}
+{% block content %}
+<section class="cards">
+  <div class="card"><div class="label">Lifetime Premium</div><div class="value">{{ kpis.lifetime_premium|money }}</div></div>
+  <div class="card"><div class="label">Latest Month</div><div class="value">{{ kpis.latest_month_premium|money }}</div></div>
+  <div class="card"><div class="label">Latest Week</div><div class="value">{{ kpis.latest_week_premium|money }}</div></div>
+  <div class="card"><div class="label">Trades</div><div class="value">{{ kpis.trade_count }}</div></div>
+</section>
+<h2>Monthly Premium</h2>
+<table><tr><th>Month</th><th>Premium</th><th>Total as of Month</th><th>3 Mo Avg</th><th>6 Mo Avg</th></tr>
+{% for r in monthly %}<tr><td>{{ r.month }}</td><td class="num">{{ r.premium|money }}</td><td class="num">{{ r.total_premium_as_of_month|money }}</td><td class="num">{{ r.rolling_3_month_avg|money }}</td><td class="num">{{ r.rolling_6_month_avg|money }}</td></tr>{% endfor %}</table>
+<h2>Weekly Revenue</h2>
+<table><tr><th>Week Start</th><th>Premium</th><th>4 Week Avg</th><th>8 Week Avg</th><th>13 Week Avg</th></tr>
+{% for r in weekly %}<tr><td>{{ r.week_start }}</td><td class="num">{{ r.premium|money }}</td><td class="num">{{ r.rolling_4_week_avg|money }}</td><td class="num">{{ r.rolling_8_week_avg|money }}</td><td class="num">{{ r.rolling_13_week_avg|money }}</td></tr>{% endfor %}</table>
+<h2>Premium by Account</h2>
+<table><tr><th>Account</th><th>Total Premium</th></tr>{% for r in accounts %}<tr><td>{{ r.account }}</td><td class="num">{{ r.total_premium|money }}</td></tr>{% endfor %}</table>
+<h2>Top Securities</h2>
+<table><tr><th>Security</th><th>Total Premium</th><th>Notes</th></tr>{% for r in securities %}<tr><td>{{ r.security }}</td><td class="num">{{ r.total_premium|money }}</td><td>{{ r.notes }}</td></tr>{% endfor %}</table>
+{% endblock %}

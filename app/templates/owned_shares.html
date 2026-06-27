@@ -1,0 +1,80 @@
+{% extends 'base.html' %}
+{% block content %}
+<h2>Owned Shares</h2>
+<a class="button" href="{{ url_for('add_owned_share') }}">Add Owned Share Block</a>
+
+<form class="filters" method="get">
+  <label>Search
+    <input name="q" value="{{ q }}" placeholder="Exact match: account, security, block...">
+  </label>
+  <label>Group By
+    <select name="group_by">
+      <option value="none" {% if group_by == 'none' %}selected{% endif %}>None</option>
+      <option value="account" {% if group_by == 'account' %}selected{% endif %}>Account</option>
+      <option value="security" {% if group_by == 'security' %}selected{% endif %}>Security</option>
+    </select>
+  </label>
+  <label>Rows
+    <select name="per_page">
+      {% for n in [25,50,100,250] %}<option value="{{ n }}" {% if per_page == n %}selected{% endif %}>{{ n }}</option>{% endfor %}
+    </select>
+  </label>
+  <button type="submit">Apply</button>
+</form>
+
+{% if groups %}
+<h3>Group Summary</h3>
+<table>
+  <tr><th>Group</th><th>Blocks</th><th>Invested</th><th>Current</th><th>Total Premium</th><th>Realized</th><th>Net Gain</th></tr>
+  {% for g in groups %}
+  <tr>
+    <td>{{ g.group_value }}</td>
+    <td class="num">{{ g.block_count }}</td>
+    <td class="num">{{ g.invested_capital|money }}</td>
+    <td class="num">{{ g.current_value|money }}</td>
+    <td class="num">{{ g.total_premium|money }}</td>
+    <td class="num">{{ g.realized_gains|money }}</td>
+    <td class="num">{{ g.net_gain|money }}</td>
+  </tr>
+  {% endfor %}
+</table>
+{% endif %}
+
+<div class="pager">
+  <span>Showing page {{ page }} of {{ total_pages }} — {{ total_count }} blocks</span>
+  {% if page > 1 %}<a href="{{ url_for('owned_shares', q=q, group_by=group_by, per_page=per_page, page=page-1) }}">Previous</a>{% endif %}
+  {% if page < total_pages %}<a href="{{ url_for('owned_shares', q=q, group_by=group_by, per_page=per_page, page=page+1) }}">Next</a>{% endif %}
+</div>
+
+<table>
+  <tr><th>BlockId</th><th>Account</th><th>Security</th><th>Block</th><th>Invested</th><th>Current</th><th>Total Premium</th><th>Realized</th><th>Net Gain</th><th>RoC</th><th></th></tr>
+  {% set ns = namespace(last_group=None) %}
+  {% for r in rows %}
+    {% if group_by != 'none' %}
+      {% set group_value = r[group_by] %}
+      {% if group_value != ns.last_group %}
+        <tr class="group-row"><td colspan="11">{{ group_by|title }}: {{ group_value }}</td></tr>
+        {% set ns.last_group = group_value %}
+      {% endif %}
+    {% endif %}
+    <tr>
+      <td>{{ r.block_id }}</td><td>{{ r.account }}</td><td>{{ r.security }}</td><td>{{ r.block }}</td>
+      <td class="num">{{ r.invested_capital|money }}</td><td class="num">{{ r.current_value|money }}</td><td class="num">{{ r.total_premium|money }}</td><td class="num">{{ r.realized_gains|money }}</td><td class="num">{{ r.net_gain|money }}</td><td class="num">{{ r.roc }}</td>
+      <td class="actions">
+        <a href="{{ url_for('edit_owned_share', block_id=r.block_id) }}">Edit</a>
+        <form method="post" action="{{ url_for('delete_owned_share') }}" class="inline-form" onsubmit="return confirm('Delete owned-share block {{ r.block_id }}?');">
+          <input type="hidden" name="account" value="{{ r.account }}">
+          <input type="hidden" name="security" value="{{ r.security }}">
+          <input type="hidden" name="block" value="{{ r.block }}">
+          <button type="submit" class="link-button">Delete</button>
+        </form>
+      </td>
+    </tr>
+  {% endfor %}
+</table>
+
+<div class="pager">
+  {% if page > 1 %}<a href="{{ url_for('owned_shares', q=q, group_by=group_by, per_page=per_page, page=page-1) }}">Previous</a>{% endif %}
+  {% if page < total_pages %}<a href="{{ url_for('owned_shares', q=q, group_by=group_by, per_page=per_page, page=page+1) }}">Next</a>{% endif %}
+</div>
+{% endblock %}
